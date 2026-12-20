@@ -1,0 +1,43 @@
+from .matrix import Matrix
+
+
+class LMHead:
+    def __init__(self, embedding_dim: int, vocab_size: int):
+        if (
+            not isinstance(embedding_dim, int)
+            or not isinstance(vocab_size, int)
+            or embedding_dim < 1
+            or vocab_size < 1
+        ):
+            raise ValueError("Incorrect arguments")
+        self.embedding_dim = embedding_dim
+        self.vocab_size = vocab_size
+        self.W_out: Matrix | None = None
+
+    def forward(self, matrix: Matrix) -> Matrix:
+        if self.W_out is None:
+            raise ValueError("LM Head are not initialized")
+
+        if not isinstance(matrix, Matrix):
+            raise ValueError("Incorrect arguments")
+
+        return matrix @ self.W_out
+
+    @classmethod
+    def random(cls, embedding_dim: int, vocab_size: int) -> "LMHead":
+        lm_head = cls(embedding_dim, vocab_size)
+        lm_head.W_out = Matrix.lecun_uniform(embedding_dim, vocab_size)
+        return lm_head
+
+    @classmethod
+    def load(cls, embedding_dim: int, vocab_size: int, data: dict) -> "LMHead":
+        lm_head = cls(embedding_dim, vocab_size)
+        lm_head.W_out = Matrix.from_list(data["W_out"])
+        return lm_head
+
+    def save(self) -> dict:
+        if not self.W_out:
+            raise ValueError("LM Head are not initialized")
+        return {
+            "W_out": self.W_out.matrix,
+        }
