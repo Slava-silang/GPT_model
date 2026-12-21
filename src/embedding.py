@@ -32,14 +32,14 @@ class Embedding:
             if self.vectors.get(token_id) is not None and not rewrite:
                 raise ValueError(f"Token Id {token_id} already exists")
 
-            d = (3/self.embedding_dim) ** 0.5
+            d = (3 / self.embedding_dim) ** 0.5
             self.vectors[token_id] = [uniform(-d, d) for _ in range(self.embedding_dim)]
 
     @classmethod
     def load(cls, embedding_dim: int, vectors: dict) -> "Embedding":
         if isinstance(vectors, dict):
             embedding = cls(embedding_dim)
-            embedding.vectors = vectors
+            embedding.vectors = {int(key): value for key, value in vectors.items()}
             return embedding
         else:
             raise TypeError("Incorrect data")

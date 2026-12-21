@@ -31,9 +31,18 @@ class TransformerBlock:
         block = cls(embedding_dem, hidden_dim, num_heads)
         block.normalization1 = RMSNorm.load(embedding_dem, data["norm1"])
         block.normalization2 = RMSNorm.load(embedding_dem, data["norm2"])
-        block.feedforward = FeedForward.load(embedding_dem, hidden_dim, data["feedforward"])
-        block.attention = MultiHeadAttention.load(embedding_dem, num_heads, data["attention"])
+        block.feedforward = FeedForward.load(
+            embedding_dem, hidden_dim, data["feedforward"]
+        )
+        block.attention = MultiHeadAttention.load(
+            embedding_dem, num_heads, data["attention"]
+        )
         return block
 
     def save(self):
-        pass
+        return {
+            "norm1": self.normalization1.save(),
+            "norm2": self.normalization2.save(),
+            "feedforward": self.feedforward.save(),
+            "attention": self.attention.save(),
+        }

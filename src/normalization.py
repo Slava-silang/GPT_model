@@ -42,6 +42,7 @@ class RMSNorm:
     def load(cls, embedding_dim: int, data: dict):
         norm = cls(embedding_dim, data.get("eps", 1e-6))
         norm.gamma = data["gamma"]
+        return norm
 
     def save(self):
         return {

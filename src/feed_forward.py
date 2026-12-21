@@ -54,5 +54,5 @@ class FeedForward:
         return {
             "W_up": self.W_up.matrix,
             "W_gate": self.W_gate.matrix,
-            "W_down": self.W_down.matrix
+            "W_down": self.W_down.matrix,
         }

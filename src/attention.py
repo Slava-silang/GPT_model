@@ -186,15 +186,18 @@ class MultiHeadAttention:
     def load(cls, embedding_dim: int, num_heads: int, data: dict):
         attention = cls(embedding_dim, num_heads)
         attention.W_O = Matrix.from_list(data["W_O"])
-        attention.heads.extend([AttentionHead.load(attention.embedding_dim, attention.head_dim, data["heads"][i])
-                                for i in range(num_heads)])
+        attention.heads.extend(
+            [
+                AttentionHead.load(
+                    attention.embedding_dim, attention.head_dim, data["heads"][i]
+                )
+                for i in range(num_heads)
+            ]
+        )
         return attention
 
     def save(self):
         if not self.W_O or not self.heads:
             raise ValueError("Attention are not initialized")
 
-        return {
-            "W_O": self.W_O.matrix,
-            "heads": [head.save() for head in self.heads]
-        }
+        return {"W_O": self.W_O.matrix, "heads": [head.save() for head in self.heads]}

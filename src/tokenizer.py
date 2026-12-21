@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from .trie import Trie
 
 
@@ -56,8 +54,16 @@ class Tokenizer:
         self.tokens[token_id] = name
 
     @classmethod
-    def load(cls, path: Path | dict):
-        pass
+    def load(cls, tokens: dict):
+        if not isinstance(tokens, dict):
+            raise TypeError("Incorrect type of input data")
+
+        tokenizer = cls()
+        for token_id, token in tokens.items():
+            tokenizer.new_token(token, int(token_id))
+
+        return tokenizer
+
 
     def save(self):
-        pass
+        return self.tokens

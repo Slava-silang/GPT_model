@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 
-from .matrix import Matrix
 from .embedding import Embedding
-from .transformer_block import TransformerBlock
-from .normalization import RMSNorm
 from .lm_head import LMHead
+from .matrix import Matrix
+from .normalization import RMSNorm
+from .transformer_block import TransformerBlock
+
 
 @dataclass
 class GPTConfig:
@@ -13,6 +14,7 @@ class GPTConfig:
     hidden_dim: int
     num_layers: int
     num_heads: int
+
 
 class GPT:
     def __init__(self, config: GPTConfig):
@@ -23,7 +25,12 @@ class GPT:
         self.lm_head: LMHead | None = None
 
     def forward(self, token_ids: list[int]) -> Matrix:
-        if not self.embedding or not self.blocks or not self.normalization or not self.lm_head:
+        if (
+            not self.embedding
+            or not self.blocks
+            or not self.normalization
+            or not self.lm_head
+        ):
             raise ValueError("Model are not initialized")
 
         vectors = Matrix.from_list(self.embedding.forward(token_ids))
@@ -35,14 +42,19 @@ class GPT:
 
         return vectors
 
-
     @classmethod
     def random(cls, config: GPTConfig) -> "GPT":
         model = cls(config)
         model.embedding = Embedding(config.embedding_dim)
         model.embedding.random([i for i in range(config.vocab_size)])
-        model.blocks.extend([TransformerBlock.random(config.embedding_dim, config.hidden_dim, config.num_heads)
-                             for _ in range(config.num_layers)])
+        model.blocks.extend(
+            [
+                TransformerBlock.random(
+                    config.embedding_dim, config.hidden_dim, config.num_heads
+                )
+                for _ in range(config.num_layers)
+            ]
+        )
         model.normalization = RMSNorm(config.embedding_dim)
         model.lm_head = LMHead.random(config.embedding_dim, config.vocab_size)
         return model
@@ -52,27 +64,34 @@ class GPT:
         model = cls(config)
         model.embedding = Embedding.load(model.config.embedding_dim, data["embedding"])
         for i in range(model.config.num_layers):
-            model.blocks.append(TransformerBlock.load(
-                model.config.embedding_dim,
-                model.config.hidden_dim,
-                model.config.num_heads,
-                data["blocks"][i]
-            ))
-        model.normalization = RMSNorm.load(model.config.embedding_dim, data["final_norm"])
+            model.blocks.append(
+                TransformerBlock.load(
+                    model.config.embedding_dim,
+                    model.config.hidden_dim,
+                    model.config.num_heads,
+                    data["blocks"][i],
+                )
+            )
+        model.normalization = RMSNorm.load(
+            model.config.embedding_dim, data["final_norm"]
+        )
         model.lm_head = LMHead.load(
-            model.config.embedding_dim,
-            model.config.vocab_size,
-            data["final_lm"]
+            model.config.embedding_dim, model.config.vocab_size, data["lm_head"]
         )
         return model
 
     def save(self) -> dict:
-        if not self.embedding or not self.blocks or not self.normalization or not self.lm_head:
+        if (
+            not self.embedding
+            or not self.blocks
+            or not self.normalization
+            or not self.lm_head
+        ):
             raise ValueError("Model are not initialized")
 
         return {
             "embedding": self.embedding.save(),
             "blocks": [block.save() for block in self.blocks],
             "final_norm": self.normalization.save(),
-            "lm_head": self.lm_head.save()
+            "lm_head": self.lm_head.save(),
         }
