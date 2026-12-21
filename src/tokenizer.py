@@ -26,10 +26,7 @@ class Tokenizer:
 
         return tokens
 
-    def decode(self, tokens: list[int]) -> str | None:
-        if not tokens:
-            return None
-
+    def decode(self, tokens: list[int]) -> str:
         if not isinstance(tokens, list):
             raise TypeError("Incorrect type of input data")
 
