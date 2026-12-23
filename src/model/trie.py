@@ -1,3 +1,6 @@
+from .constants import SPECIAL_TOKENS
+
+
 class Trie:
     def __init__(self, token_id: int | None = None):
         self.children = {}
@@ -26,7 +29,7 @@ class Trie:
         if last_match:
             return last_match.token_id, index
 
-        raise KeyError("Can not find any token")
+        return SPECIAL_TOKENS["<UNK>"], index + 1
 
     def insert(self, name: str, token_id: int) -> None:
         if not isinstance(name, str) or not name:

@@ -1,5 +1,5 @@
-from src.lm_head import LMHead
-from src.matrix import Matrix
+from model.lm_head import LMHead
+from model.matrix import Matrix
 
 
 def test_lm_head() -> None:

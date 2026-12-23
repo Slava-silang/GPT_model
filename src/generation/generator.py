@@ -1,10 +1,12 @@
-from .constants import SPECIAL_TOKENS
-from .gpt import GPT
-from .tokenizer import Tokenizer
-from random import random
-from .attention import AttentionHead
-from .matrix import Matrix
 from dataclasses import dataclass
+from random import random
+
+from model.attention import AttentionHead
+from model.constants import SPECIAL_TOKENS
+from model.gpt import GPT
+from model.matrix import Matrix
+from model.tokenizer import Tokenizer
+
 
 @dataclass
 class GenerationConfig:
@@ -13,6 +15,7 @@ class GenerationConfig:
     temperature: float = 1.0
     top_k: int | None = None
     top_p: float = 1.0
+
 
 class Generator:
     def __init__(self, model: GPT, tokenizer: Tokenizer):
@@ -23,8 +26,9 @@ class Generator:
         tokens = self.tokenizer.encode(prompt)
         if not tokens:
             raise ValueError("Empty prompt")
+        start_length = len(tokens)
         for i in range(config.max_new_tokens):
-            logits = self.model.forward(tokens[-config.max_context_length:])
+            logits = self.model.forward(tokens[-config.max_context_length :])
             if config.temperature == 0:
                 next_token = self.greedy(logits.matrix[-1])
 
@@ -42,17 +46,11 @@ class Generator:
                 break
             tokens.append(next_token)
 
-        answer = self.tokenizer.decode(tokens)
-
-        if len(answer) < len(prompt):
-            raise ValueError("Error in decoding")
-        if len(answer) == len(prompt):
+        if len(tokens) == start_length:
             return ""
 
-        answer = answer[len(prompt):]
-
+        answer = self.tokenizer.decode(tokens[start_length:])
         return answer
-
 
     @staticmethod
     def sample(probabilities: list[float]) -> int:
@@ -82,7 +80,7 @@ class Generator:
             raise ValueError("Invalid temperature value")
 
         vector = Matrix.from_list([logits])
-        vector = vector/temperature
+        vector = vector / temperature
         probabilities = AttentionHead.softmax(vector)
         return probabilities.matrix[0]
 

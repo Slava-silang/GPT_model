@@ -4,3 +4,5 @@ SPECIAL_TOKENS = {
     "<BOS>": 2,
     "<EOS>": 3,
 }
+
+VERSION = "0.1.0"

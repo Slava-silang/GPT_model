@@ -61,6 +61,5 @@ class Tokenizer:
 
         return tokenizer
 
-
     def save(self):
         return self.tokens

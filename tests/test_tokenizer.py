@@ -1,4 +1,4 @@
-from src.tokenizer import Tokenizer
+from model.tokenizer import Tokenizer
 
 
 def test_tokenize():

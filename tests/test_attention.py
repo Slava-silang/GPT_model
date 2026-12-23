@@ -1,5 +1,5 @@
-from src.attention import AttentionHead
-from src.matrix import Matrix
+from model.attention import AttentionHead
+from model.matrix import Matrix
 
 
 def test_attention_head():

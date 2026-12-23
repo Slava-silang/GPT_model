@@ -1,6 +1,8 @@
 from pathlib import Path
-from .constants import SPECIAL_TOKENS
-from .tokenizer import Tokenizer
+
+from model.constants import SPECIAL_TOKENS
+from model.tokenizer import Tokenizer
+
 
 class VocabularyBuilder:
     def __init__(self, vocab_size: int, max_token_len: int = 5, min_frequency: int = 3):
@@ -10,7 +12,11 @@ class VocabularyBuilder:
 
     def build_vocabulary(self, files: list[str | Path]):
         elements, count = self.solo_elements(files)
-        vocabulary = {value: key for key, value in elements.items()}
+        special_len = len(SPECIAL_TOKENS)
+        vocabulary = {value: key for key, value in SPECIAL_TOKENS.items()} | {
+            value + special_len: key for key, value in elements.items()
+        }
+        count += special_len
         tokenizer = Tokenizer.load(vocabulary)
         while count < self.vocab_size:
             new_tokens = {}
@@ -24,7 +30,9 @@ class VocabularyBuilder:
                         new_tokens[pair] = new_tokens.get(pair, 0) + frequency
             best_candidate: str | None = None
             best_score = 0
-            for pair, frequency in sorted(list(new_tokens.items()), key=lambda x: x[1], reverse=True):
+            for pair, frequency in sorted(
+                list(new_tokens.items()), key=lambda x: x[1], reverse=True
+            ):
                 if frequency < self.min_frequency:
                     break
                 score = 0
@@ -45,14 +53,20 @@ class VocabularyBuilder:
 
         return vocabulary
 
-
-    def count_pairs(self, vocabulary: dict[int, str], tokens: list[int]) -> dict[tuple[int, int], int]:
+    def count_pairs(
+        self, vocabulary: dict[int, str], tokens: list[int]
+    ) -> dict[tuple[int, int], int]:
         pairs = {}
 
         for i in range(len(tokens) - 1):
-            if len(vocabulary[tokens[i]]) + len(vocabulary[tokens[i+1]]) > self.max_token_len:
+            if (
+                len(vocabulary[tokens[i]]) + len(vocabulary[tokens[i + 1]])
+                > self.max_token_len
+            ):
                 continue
-            pairs[(tokens[i], tokens[i + 1])] = pairs.get((tokens[i], tokens[i + 1]), 0) + 1
+            pairs[(tokens[i], tokens[i + 1])] = (
+                pairs.get((tokens[i], tokens[i + 1]), 0) + 1
+            )
 
         return pairs
 
@@ -83,4 +97,3 @@ class VocabularyBuilder:
                 first += 1
                 second += 1
         return length - new_length
-

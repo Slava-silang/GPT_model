@@ -1,6 +1,6 @@
 import pytest
 
-from src.matrix import Matrix
+from model.matrix import Matrix
 
 
 def test_creating_matrix():

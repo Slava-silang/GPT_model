@@ -1,7 +1,7 @@
 from math import isclose
 
-from src.activations import silu
-from src.matrix import Matrix
+from model.activations import silu
+from model.matrix import Matrix
 
 
 def test_silu():

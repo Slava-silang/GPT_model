@@ -1,7 +1,7 @@
 from math import isclose
 
-from src.matrix import Matrix
-from src.normalization import RMSNorm
+from model.matrix import Matrix
+from model.normalization import RMSNorm
 
 
 def test_normalization():

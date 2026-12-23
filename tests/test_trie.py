@@ -1,6 +1,5 @@
-import pytest
-
-from src.trie import Trie
+from model.constants import SPECIAL_TOKENS
+from model.trie import Trie
 
 
 def test_trie():
@@ -16,5 +15,4 @@ def test_trie():
     assert trie.get_token_id("abc") == (3, 2)
     assert trie.get_token_id("abcd") == (4, 4)
 
-    with pytest.raises(KeyError):
-        trie.get_token_id("c")
+    assert trie.get_token_id("c") == (SPECIAL_TOKENS["<UNK>"], 1)
