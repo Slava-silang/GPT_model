@@ -1,4 +1,4 @@
-from .activations import silu
+from .activations import SiLU
 from .matrix import Matrix
 
 
@@ -16,15 +16,16 @@ class FeedForward:
         self.W_gate: Matrix | None = None
         self.W_up: Matrix | None = None
         self.W_down: Matrix | None = None
+        self.silu = SiLU()
 
-    def forward(self, matrix: Matrix) -> Matrix:
+    def forward(self, matrix: Matrix, *, training: bool = False) -> Matrix:
         if not isinstance(matrix, Matrix):
             raise TypeError("Invalid arguments")
 
         if not self.W_up or not self.W_down or not self.W_gate:
             raise ValueError("Feed forward is not initialized")
 
-        gate = silu(matrix @ self.W_gate)
+        gate = self.silu.forward(matrix @ self.W_gate, training=training)
         up = matrix @ self.W_up
 
         return (gate * up) @ self.W_down

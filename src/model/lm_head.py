@@ -13,15 +13,28 @@ class LMHead:
         self.embedding_dim = embedding_dim
         self.vocab_size = vocab_size
         self.W_out: Matrix | None = None
+        self.cache_X: Matrix | None = None
 
-    def forward(self, matrix: Matrix) -> Matrix:
+    def forward(self, matrix: Matrix, *, training: bool = False) -> Matrix:
         if self.W_out is None:
             raise ValueError("LM Head are not initialized")
 
         if not isinstance(matrix, Matrix):
             raise ValueError("Incorrect arguments")
 
+        if training:
+            self.cache_X = matrix
+
         return matrix @ self.W_out
+
+    def backward(self, G: Matrix) -> tuple[Matrix, Matrix]:
+        if self.W_out is None or self.cache_X is None:
+            raise ValueError("LM Head are not initialized")
+
+        X_diff = G @ Matrix.transpose(self.W_out)
+        W_diff = Matrix.transpose(self.cache_X) @ G
+
+        return X_diff, W_diff
 
     @classmethod
     def random(cls, embedding_dim: int, vocab_size: int) -> "LMHead":

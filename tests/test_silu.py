@@ -1,12 +1,13 @@
 from math import isclose
 
-from model.activations import silu
+from model.activations import SiLU
 from model.matrix import Matrix
 
 
 def test_silu():
     X = Matrix.from_list([[-1000, -1], [0, 1000]])
-    result = silu(X)
+    silu = SiLU()
+    result = silu.forward(X=X)
     expected = Matrix.from_list([[0, -0.268941], [0, 1000]])
 
     assert result.shape() == expected.shape()

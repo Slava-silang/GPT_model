@@ -88,6 +88,14 @@ class Matrix:
                 for i in range(other.rows)
             ]
         )
+    def __getitem__(self, item) -> list[float]:
+        if not isinstance(item, int):
+            return NotImplemented
+
+        if item >= self.rows:
+            raise IndexError
+
+        return self.matrix[item]
 
     @staticmethod
     def transpose(matrix: Matrix) -> Matrix:
