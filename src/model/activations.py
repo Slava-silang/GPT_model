@@ -2,6 +2,7 @@ from math import exp
 
 from .matrix import Matrix
 
+
 class SiLU:
     def __init__(self):
         self.diff_f: Matrix | None = None
@@ -17,9 +18,9 @@ class SiLU:
                 diff_f.append([])
             for j in range(X.columns):
                 sigma = self.sigmoid(X[i][j])
-                new_matrix[i].append(sigma*X[i][j])
+                new_matrix[i].append(sigma * X[i][j])
                 if training:
-                    diff_f[i].append(sigma + new_matrix[i][j]*(1.0 - sigma))
+                    diff_f[i].append(sigma + new_matrix[i][j] * (1.0 - sigma))
 
         if training:
             self.diff_f = Matrix.from_list(diff_f)
@@ -35,7 +36,6 @@ class SiLU:
 
         return G * self.diff_f
 
-
     @staticmethod
     def sigmoid(x: float) -> float:
         if not isinstance(x, (float, int)):
@@ -44,6 +44,4 @@ class SiLU:
         if x >= 0:
             return 1 / (1 + exp(-x))
         e = exp(x)
-        return e/(1+e)
-
-
+        return e / (1 + e)

@@ -63,17 +63,31 @@ class RMSNorm:
 
             for j in range(self.X_cache.columns):
                 diff_X.append(
-                    G.matrix[i][j] * (
-                        (self.gamma[j] / root_summa) *
-                        (1 - self.X_cache.matrix[i][j]**2/(self.X_cache.columns * summa))
+                    G.matrix[i][j]
+                    * (
+                        (self.gamma[j] / root_summa)
+                        * (
+                            1
+                            - self.X_cache.matrix[i][j] ** 2
+                            / (self.X_cache.columns * summa)
+                        )
                     )
                 )
-                g_line.append(G.matrix[i][j]*self.X_cache.matrix[i][j]*self.gamma[j] / (self.embedding_dim*summa*root_summa))
-                diff_gamma[j] += G.matrix[i][j] * (self.X_cache.matrix[i][j] / root_summa)
+                g_line.append(
+                    G.matrix[i][j]
+                    * self.X_cache.matrix[i][j]
+                    * self.gamma[j]
+                    / (self.embedding_dim * summa * root_summa)
+                )
+                diff_gamma[j] += G.matrix[i][j] * (
+                    self.X_cache.matrix[i][j] / root_summa
+                )
 
             g_sum = sum(g_line)
             for j in range(self.X_cache.columns):
-                diff_X[i*self.X_cache.columns + j] -= self.X_cache.matrix[i][j]*(g_sum - g_line[j])
+                diff_X[i * self.X_cache.columns + j] -= self.X_cache.matrix[i][j] * (
+                    g_sum - g_line[j]
+                )
 
         return Matrix(*self.X_cache.shape(), diff_X), diff_gamma
 

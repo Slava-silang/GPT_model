@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from random import uniform
+from typing import Literal
 
 
 class Matrix:
@@ -88,6 +89,7 @@ class Matrix:
                 for i in range(other.rows)
             ]
         )
+
     def __getitem__(self, item) -> list[float]:
         if not isinstance(item, int):
             return NotImplemented
@@ -96,6 +98,11 @@ class Matrix:
             raise IndexError
 
         return self.matrix[item]
+
+    def __radd__(self, other: int | Literal[0]) -> Matrix:
+        if other == 0:
+            return self
+        return NotImplemented
 
     @staticmethod
     def transpose(matrix: Matrix) -> Matrix:
@@ -152,3 +159,40 @@ class Matrix:
                 new_matrix[i].extend(matrices[j].matrix[i])
 
         return Matrix.from_list(new_matrix)
+
+    @staticmethod
+    def deconcatenation(matrix: Matrix, num: int) -> list[Matrix]:
+        if not isinstance(matrix, Matrix):
+            raise TypeError("Incorrect type for deconcatenation")
+        if not isinstance(num, int) or num <= 0:
+            raise ValueError("Incorrect num for deconcatenation")
+        if matrix.columns % num != 0:
+            raise ValueError(f"Can not deconcatenate matrix in {num} parts")
+
+        matrices: list[Matrix] = []
+        columns = matrix.columns // num
+        for i in range(num):
+            X = []
+            for j in range(matrix.rows):
+                for k in range(columns):
+                    X.append(matrix[j][k + i*columns])
+            matrices.append(Matrix(matrix.rows, columns, X))
+
+        return matrices
+
+    @staticmethod
+    def derivative_of_matrix_multiplication(
+        X: Matrix, Y: Matrix, result: Matrix
+    ) -> tuple[Matrix, Matrix]:
+        """Return the partial derivatives of the result with respect to X and Y"""
+        if (
+            not isinstance(X, Matrix)
+            or not isinstance(Y, Matrix)
+            or not isinstance(result, Matrix)
+        ):
+            raise TypeError("Incorrect type for derivative_of_matrix_multiplication")
+
+        X_diff = result @ Matrix.transpose(Y)
+        Y_diff = Matrix.transpose(X) @ result
+
+        return X_diff, Y_diff

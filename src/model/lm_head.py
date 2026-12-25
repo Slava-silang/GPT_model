@@ -31,10 +31,7 @@ class LMHead:
         if self.W_out is None or self.cache_X is None:
             raise ValueError("LM Head are not initialized")
 
-        X_diff = G @ Matrix.transpose(self.W_out)
-        W_diff = Matrix.transpose(self.cache_X) @ G
-
-        return X_diff, W_diff
+        return Matrix.derivative_of_matrix_multiplication(self.cache_X, self.W_out, G)
 
     @classmethod
     def random(cls, embedding_dim: int, vocab_size: int) -> "LMHead":

@@ -46,3 +46,11 @@ def test_matrix_adamard():
 
     assert (matrix1 * matrix2).shape() == matrix1.shape() == matrix2.shape()
     assert (matrix1 * matrix2).matrix == [[5, 12], [21, 32]]
+
+def test_deconcatenation():
+    matrix = Matrix.from_list([[1, 2, 3, 4], [5, 6, 7, 8]])
+    matrices = Matrix.deconcatenation(matrix, 2)
+    assert matrices[0].shape() == (2, 2)
+    assert matrices[1].shape() == (2, 2)
+    assert matrices[0].matrix == [[1, 2], [5, 6]]
+    assert matrices[1].matrix == [[3, 4], [7, 8]]

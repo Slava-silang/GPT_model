@@ -14,7 +14,7 @@ class Dataset:
         self.samples_count = len(self.tokens) - self.context_length
 
     def __len__(self) -> int:
-        return self.samples_count if self.samples_count > 0 else 0
+        return max(0, self.samples_count)
 
     def __getitem__(self, idx: int) -> tuple[list[int], list[int]]:
         if idx < 0 or idx >= len(self):
@@ -59,7 +59,9 @@ class DataLoader:
         self.shuffle = shuffle
 
     def __len__(self) -> int:
-        return len(self.dataset) // self.batch_size + (1 if len(self.dataset) % self.batch_size != 0 else 0)
+        return len(self.dataset) // self.batch_size + (
+            1 if len(self.dataset) % self.batch_size != 0 else 0
+        )
 
     def __iter__(self):
         x = []

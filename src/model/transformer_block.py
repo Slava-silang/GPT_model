@@ -14,9 +14,23 @@ class TransformerBlock:
         self.normalization2 = RMSNorm(embedding_dim)
         self.feedforward = FeedForward(embedding_dim, hidden_dim)
 
-    def forward(self, matrix: Matrix) -> Matrix:
-        H = matrix + self.attention.forward(self.normalization1.forward(matrix))
-        return H + self.feedforward.forward(self.normalization2.forward(H))
+    def forward(self, matrix: Matrix, *, training: bool = False) -> Matrix:
+        H = matrix + self.attention.forward(self.normalization1.forward(matrix, training=training), training=training)
+        return H + self.feedforward.forward(self.normalization2.forward(H, training=training), training=training)
+
+    def backward(self, G: Matrix) -> tuple[Matrix, dict]:
+        if not isinstance(G, Matrix):
+            raise TypeError()
+
+        X_diff, ffn_matrices = self.feedforward.backward(G)
+        X_diff, gamma2 = self.normalization2.backward(X_diff)
+        H_diff = G + X_diff
+        X_diff, attention_matrices = self.attention.backward(H_diff)
+        X_diff, gamma1 = self.normalization1.backward(X_diff)
+        X_diff = H_diff + X_diff
+
+        return X_diff, {"ffn_matrices": ffn_matrices, "gamma1": gamma1, "gamma2": gamma2, "attention_matrices": attention_matrices}
+
 
     @classmethod
     def random(cls, embedding_dim: int, hidden_dim: int, num_heads: int):

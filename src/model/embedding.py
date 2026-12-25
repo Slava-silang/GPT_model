@@ -1,12 +1,15 @@
 from random import uniform
 
+from model.matrix import Matrix
+
 
 class Embedding:
     def __init__(self, embedding_dim):
         self.embedding_dim = embedding_dim
         self.vectors = {}
+        self.tokens_cache: list[int] | None = None
 
-    def forward(self, token_ids: list[int]) -> list[list[float | int]]:
+    def forward(self, token_ids: list[int], *, training: bool = False) -> list[list[float | int]]:
         if not isinstance(token_ids, list):
             raise TypeError("Incorrect data")
 
@@ -19,7 +22,23 @@ class Embedding:
             else:
                 raise KeyError(f"Token Id {token_id} does not exist")
 
+        if training:
+            self.tokens_cache = token_ids
+
         return vectors
+
+    def backward(self, G: Matrix) -> Matrix:
+        if not isinstance(G, Matrix):
+            raise TypeError("Incorrect data")
+        if not self.tokens_cache:
+            raise ValueError("Embedding backward is not initialized")
+
+        X_diff = Matrix(len(self.vectors), self.embedding_dim, [])
+        for i in range(G.rows):
+            for j in range(G.columns):
+                X_diff[self.tokens_cache[i]][j] += G[i][j]
+
+        return X_diff
 
     def random(self, token_ids: list[int], *, rewrite: bool = False) -> None:
         if not isinstance(token_ids, list):

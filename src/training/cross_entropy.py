@@ -1,5 +1,7 @@
-from math import log, exp
+from math import exp, log
+
 from model.matrix import Matrix
+
 
 class CrossEntropyLoss:
     @staticmethod
@@ -39,7 +41,11 @@ class CrossEntropyLoss:
                 summa += exp(logits.matrix[i][j] - max_x)
             for j in range(logits.columns):
                 if j == targets[i]:
-                    diff_elements[i].append(((exp(logits.matrix[i][j] - max_x)/summa) - 1)/logits.rows)
+                    diff_elements[i].append(
+                        ((exp(logits.matrix[i][j] - max_x) / summa) - 1) / logits.rows
+                    )
                 else:
-                    diff_elements[i].append(exp(logits.matrix[i][j] - max_x)/(summa*logits.rows))
+                    diff_elements[i].append(
+                        exp(logits.matrix[i][j] - max_x) / (summa * logits.rows)
+                    )
         return Matrix.from_list(diff_elements)

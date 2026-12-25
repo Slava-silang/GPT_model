@@ -24,7 +24,7 @@ class GPT:
         self.normalization: RMSNorm | None = None
         self.lm_head: LMHead | None = None
 
-    def forward(self, token_ids: list[int]) -> Matrix:
+    def forward(self, token_ids: list[int], *, training: bool = False) -> Matrix:
         if (
             not self.embedding
             or not self.blocks
@@ -33,14 +33,37 @@ class GPT:
         ):
             raise ValueError("Model are not initialized")
 
-        vectors = Matrix.from_list(self.embedding.forward(token_ids))
+        vectors = Matrix.from_list(self.embedding.forward(token_ids, training=training))
         for i in range(self.config.num_layers):
-            vectors = self.blocks[i].forward(vectors)
+            vectors = self.blocks[i].forward(vectors, training=training)
 
-        vectors = self.normalization.forward(vectors)
-        vectors = self.lm_head.forward(vectors)
+        vectors = self.normalization.forward(vectors, training=training)
+        vectors = self.lm_head.forward(vectors, training=training)
 
         return vectors
+
+    def backward(self, G: Matrix) -> dict:
+        if (
+            not self.embedding
+            or not self.blocks
+            or not self.normalization
+            or not self.lm_head
+        ):
+            raise ValueError("Model are not initialized")
+
+        X_diff, W_out = self.lm_head.backward(G)
+        X_diff, gamma = self.normalization.backward(X_diff)
+        blocks = [{} for _ in range(len(self.blocks))]
+        for i in range(len(self.blocks)-1, -1, -1):
+            X_diff, block = self.blocks[i].backward(X_diff)
+            blocks[i] = block
+        emb = self.embedding.backward(X_diff)
+        return {
+            "W_out": W_out,
+            "blocks": blocks,
+            "gamma": gamma,
+            "emb": emb,
+        }
 
     @classmethod
     def random(cls, config: GPTConfig) -> "GPT":
